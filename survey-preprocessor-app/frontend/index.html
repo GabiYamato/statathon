@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survey Data Preprocessor</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Survey Data Preprocessor</h1>
+            <p class="subtitle">AI-Augmented Data Preprocessing for Statistical Agencies</p>
+            <div class="progress-bar">
+                <div class="progress-step active" data-step="1">Upload</div>
+                <div class="progress-step" data-step="2">Schema</div>
+                <div class="progress-step" data-step="3">Clean</div>
+                <div class="progress-step" data-step="4">Weights</div>
+                <div class="progress-step" data-step="5">Report</div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Step 1: File Upload -->
+            <section id="upload-section" class="step-section active">
+                <h2>Step 1: Upload Dataset</h2>
+                <div class="upload-area">
+                    <input type="file" id="dataset-file" accept=".csv,.xlsx,.xls" hidden>
+                    <input type="file" id="schema-file" accept=".json" hidden>
+                    
+                    <div class="upload-box" onclick="document.getElementById('dataset-file').click()">
+                        <div class="upload-icon">📁</div>
+                        <p>Click to upload CSV or Excel file</p>
+                        <span class="file-info" id="dataset-info"></span>
+                    </div>
+                    
+                    <div class="optional-upload">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="has-schema">
+                            I have a schema file (optional)
+                        </label>
+                        <div class="upload-box schema-upload" id="schema-upload" style="display: none;" onclick="document.getElementById('schema-file').click()">
+                            <div class="upload-icon">🗂️</div>
+                            <p>Upload schema JSON file</p>
+                            <span class="file-info" id="schema-info"></span>
+                        </div>
+                    </div>
+                    
+                    <button id="upload-btn" class="btn primary" disabled>Process Upload</button>
+                </div>
+                
+                <div class="tips">
+                    <h3>Tips</h3>
+                    <ul>
+                        <li>Supported formats: CSV, Excel (.xlsx, .xls)</li>
+                        <li>Maximum file size: 100MB</li>
+                        <li>Schema file should contain column definitions in JSON format</li>
+                        <li>The system will auto-detect data types if no schema is provided</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Step 2: Schema Review -->
+            <section id="schema-section" class="step-section">
+                <h2>Step 2: Review Data Schema</h2>
+                <div class="schema-content">
+                    <div class="dataset-preview">
+                        <h3>Dataset Preview</h3>
+                        <div id="preview-table"></div>
+                    </div>
+                    
+                    <div class="schema-editor">
+                        <h3>Column Schema <span class="tooltip" title="Review and modify data types and properties for each column">ℹ️</span></h3>
+                        <div id="schema-table"></div>
+                    </div>
+                    
+                    <div class="actions">
+                        <button id="schema-back-btn" class="btn secondary">Back</button>
+                        <button id="schema-next-btn" class="btn primary">Continue to Cleaning</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 3: Data Cleaning -->
+            <section id="clean-section" class="step-section">
+                <h2>Step 3: Data Cleaning & Preprocessing</h2>
+                <div class="cleaning-content">
+                    <div class="auto-suggestions">
+                        <h3>AI Recommendations <span class="tooltip" title="System-suggested preprocessing methods based on data analysis">🤖</span></h3>
+                        <div id="recommendations-list"></div>
+                        <button id="apply-auto-btn" class="btn primary">Apply All Recommendations</button>
+                    </div>
+                    
+                    <div class="manual-controls">
+                        <h3>Manual Configuration</h3>
+                        
+                        <div class="cleaning-module">
+                            <h4>Missing Value Imputation</h4>
+                            <div id="imputation-controls"></div>
+                        </div>
+                        
+                        <div class="cleaning-module">
+                            <h4>Outlier Detection & Handling</h4>
+                            <div id="outlier-controls"></div>
+                        </div>
+                        
+                        <div class="cleaning-module">
+                            <h4>Validation Rules</h4>
+                            <div id="validation-controls"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="cleaning-preview">
+                        <h3>Preview Changes</h3>
+                        <button id="preview-cleaning-btn" class="btn secondary">Preview</button>
+                        <div id="cleaning-preview-content"></div>
+                    </div>
+                    
+                    <div class="actions">
+                        <button id="clean-back-btn" class="btn secondary">Back</button>
+                        <button id="apply-cleaning-btn" class="btn primary">Apply Cleaning</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 4: Weight Application -->
+            <section id="weights-section" class="step-section">
+                <h2>Step 4: Apply Survey Weights</h2>
+                <div class="weights-content">
+                    <div class="weight-detection">
+                        <h3>Weight Column Detection</h3>
+                        <div id="weight-detection-result"></div>
+                    </div>
+                    
+                    <div class="weight-methods">
+                        <h3>Weighting Method</h3>
+                        <div class="method-selector">
+                            <label class="radio-label">
+                                <input type="radio" name="weight-method" value="design_weights" checked>
+                                Design Weights <span class="tooltip" title="Use existing weight column from survey design">ℹ️</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="weight-method" value="post_stratification">
+                                Post-Stratification <span class="tooltip" title="Adjust weights based on known population totals">ℹ️</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="weight-method" value="raking">
+                                Raking (IPF) <span class="tooltip" title="Iterative proportional fitting for multiple variables">ℹ️</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="weight-configuration">
+                        <h3>Configuration</h3>
+                        <div id="weight-config-content"></div>
+                    </div>
+                    
+                    <div class="weight-preview">
+                        <h3>Weight Diagnostics</h3>
+                        <button id="preview-weights-btn" class="btn secondary">Preview Weights</button>
+                        <div id="weight-preview-content"></div>
+                    </div>
+                    
+                    <div class="actions">
+                        <button id="weights-back-btn" class="btn secondary">Back</button>
+                        <button id="apply-weights-btn" class="btn primary">Apply Weights</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 5: Report Generation -->
+            <section id="report-section" class="step-section">
+                <h2>Step 5: Generate Report</h2>
+                <div class="report-content">
+                    <div class="report-options">
+                        <h3>Report Configuration</h3>
+                        
+                        <div class="option-group">
+                            <label>Report Type:</label>
+                            <select id="report-type">
+                                <option value="comprehensive">Comprehensive Report</option>
+                                <option value="summary">Summary Report</option>
+                                <option value="diagnostic">Diagnostic Report</option>
+                            </select>
+                        </div>
+                        
+                        <div class="option-group">
+                            <label>Output Format:</label>
+                            <select id="output-format">
+                                <option value="html">HTML</option>
+                                <option value="pdf">PDF</option>
+                            </select>
+                        </div>
+                        
+                        <div class="option-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="include-visualizations" checked>
+                                Include Visualizations
+                            </label>
+                        </div>
+                        
+                        <div class="option-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="include-raw-data">
+                                Include Data Sample
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="processing-summary">
+                        <h3>Processing Summary</h3>
+                        <div id="final-summary"></div>
+                    </div>
+                    
+                    <div class="report-generation">
+                        <button id="generate-report-btn" class="btn primary">Generate Report</button>
+                        <div id="report-progress" style="display: none;">
+                            <div class="progress-indicator">Generating report...</div>
+                        </div>
+                        <div id="report-links"></div>
+                    </div>
+                    
+                    <div class="actions">
+                        <button id="report-back-btn" class="btn secondary">Back</button>
+                        <button id="start-new-btn" class="btn secondary">Start New Analysis</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Status Panel -->
+        <aside class="status-panel">
+            <h3>Status</h3>
+            <div id="status-content">
+                <p>Ready to upload dataset</p>
+            </div>
+            
+            <div class="session-info">
+                <h4>Session Info</h4>
+                <div id="session-details">
+                    <p>Session ID: <span id="session-id">-</span></p>
+                    <p>Started: <span id="session-start">-</span></p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p id="loading-message">Processing...</p>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="error-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('error-modal')">&times;</span>
+            <h3>Error</h3>
+            <p id="error-message"></p>
+            <button class="btn primary" onclick="closeModal('error-modal')">OK</button>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
